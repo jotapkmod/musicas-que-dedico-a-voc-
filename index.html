@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>🎶</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #0a0a0a, #1a001f, #2a0015);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    #playBtn {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(45deg, #ff004c, #a100ff);
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 25px rgba(255, 0, 80, 0.4);
+      transition: 0.3s;
+    }
+
+    #playBtn:hover {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+
+    #texto {
+      position: absolute;
+      top: 35%;
+      font-size: 22px;
+      color: #ff4d6d;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    .mostrar {
+      opacity: 1 !important;
+    }
+
+    #subtexto {
+      font-size: 14px;
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    #playerBox {
+      position: absolute;
+      bottom: 40px;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    #nomeMusica {
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    #tempoAtual {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .controles button {
+      margin: 0 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(45deg, #ff004c, #a100ff);
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .controles button:hover {
+      opacity: 0.85;
+    }
+
+    #barraContainer {
+      width: 250px;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      margin: 10px auto;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    #barra {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(45deg, #ff004c, #a100ff);
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+
+<body>
+
+  <button id="playBtn">▶</button>
+
+  <div id="texto">
+    músicas que me lembram você
+    <div id="subtexto">leia enquanto escuta 😄</div>
+  </div>
+
+  <div id="playerBox">
+    <div id="nomeMusica"></div>
+
+    <div id="tempoAtual">0:00</div>
+
+    <div id="barraContainer">
+      <div id="barra"></div>
+    </div>
+
+    <div class="controles">
+      <button onclick="voltar()">⏮</button>
+      <button onclick="togglePlay()" id="pauseBtn">⏸</button>
+      <button onclick="pular()">⏭</button>
+      <button onclick="abrirTraducao()">📖 Tradução</button>
+    </div>
+  </div>
+
+  <audio id="player"></audio>
+
+  <script>
+    const playlist = [
+      { 
+        nome: "I Think They Call This Love", 
+        arquivo: "musicas/musica1.mp3",
+        traducao: "https://youtu.be/RG-3pMgB5Og?si=kvVhNq42gwfZqcqu"
+      },
+      { 
+        nome: "A Thousand Years", 
+        arquivo: "musicas/musica2.mp3",
+        traducao: "https://youtu.be/okG6r6_JirI?si=poHkwhCYTLaY8aZV"
+      },{ 
+        nome: "cupid_s chokehold", 
+        arquivo: "musicas/musica3.mp3",
+        traducao: "https://youtu.be/IXmdnulBfF4?si=wUkBSsLKHcJiYlOy"
+      },{ 
+        nome: "pretty", 
+        arquivo: "musicas/musica4.mp3",
+        traducao: "https://youtu.be/Ig4s_8_6R2Q?si=VuwVkT-4cywm03pt"
+      },{ 
+        nome: "Too Sweet", 
+        arquivo: "musicas/musica5.mp3",
+        traducao: "https://youtu.be/i8p9wQWTacU?si=bhbD-iR2ru0xV81L"
+      },{ 
+        nome: "Life Is A Highway", 
+        arquivo: "musicas/musica6.mp3",
+        traducao: "https://youtu.be/YC96tUusr1w?si=M942h26_G2d9HxB1"
+      },{ 
+        nome: "Power Over Me", 
+        arquivo: "musicas/musica7.mp3",
+        traducao: "https://youtu.be/7gLZfbpv20o?si=WNqYxHkL4Zz58MeQ"
+      },{ 
+        nome: "Flaws", 
+        arquivo: "musicas/musica8.mp3",
+        traducao: "https://youtu.be/ad52cOoxscY?si=WmNO0xa_DeecWaE6"
+      },{ 
+        nome: "Ho Hey", 
+        arquivo: "musicas/musica9.mp3",
+        traducao: "https://youtu.be/sWGjZatd02w?si=A-4Jx18AnJdQfvlA"
+      },{ 
+        nome: "Boy In Love ", 
+        arquivo: "musicas/musica10.mp3",
+        traducao: "https://youtu.be/JphaGBSmqIg?si=-KDoDXhoCKH5jl_2"
+      },{ 
+        nome: "Vienna", 
+        arquivo: "musicas/musica11.mp3",
+        traducao: "https://youtu.be/JtGU-pxVvL0?si=Eovjurg8VC13x4Ht"
+      },{ 
+        nome: "Carry You Home", 
+        arquivo: "musicas/musica12.mp3",
+        traducao: "https://youtu.be/4Uj0wm6pVnQ?si=ajyA93K09ns7I_nQ"
+      },{ 
+        nome: "Arrependidaço", 
+        arquivo: "musicas/musica13.mp3",
+        traducao: "..."
+      },{ 
+        nome: "Quero Ser Feliz Também", 
+        arquivo: "musicas/musica14.mp3",
+        traducao: "..."
+      },{ 
+        nome: "Não Precisa", 
+        arquivo: "musicas/musica15.mp3",
+        traducao: "..."
+      },{ 
+        nome: "Vagalumes", 
+        arquivo: "musicas/musica16.mp3",
+        traducao: "..."
+      },{ 
+        nome: "Mulher Feita", 
+        arquivo: "musicas/musica17.mp3",
+        traducao: "..."
+      },{ 
+        nome: "stolen dance", 
+        arquivo: "musicas/musica18.mp3",
+        traducao: "https://youtu.be/OtZTLOTGCwQ?si=3uSlzZfvalFtQSXU"
+      },
+    ];
+
+    let index = 0;
+
+    const player = document.getElementById("player");
+    const playBtn = document.getElementById("playBtn");
+    const texto = document.getElementById("texto");
+    const nomeMusica = document.getElementById("nomeMusica");
+    const playerBox = document.getElementById("playerBox");
+    const barra = document.getElementById("barra");
+    const barraContainer = document.getElementById("barraContainer");
+    const tempoAtual = document.getElementById("tempoAtual");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    function formatarTempo(segundos) {
+      const min = Math.floor(segundos / 60);
+      const seg = Math.floor(segundos % 60);
+      return `${min}:${seg < 10 ? "0" + seg : seg}`;
+    }
+
+    function tocarMusica() {
+      const musica = playlist[index];
+      player.src = musica.arquivo;
+      nomeMusica.textContent = musica.nome;
+      player.play();
+      pauseBtn.textContent = "⏸";
+    }
+
+    function togglePlay() {
+      if (player.paused) {
+        player.play();
+        pauseBtn.textContent = "⏸";
+      } else {
+        player.pause();
+        pauseBtn.textContent = "▶";
+      }
+    }
+
+    function proxima() {
+      index++;
+      if (index >= playlist.length) index = 0;
+      tocarMusica();
+    }
+
+    function voltar() {
+      index--;
+      if (index < 0) index = playlist.length - 1;
+      tocarMusica();
+    }
+
+    function pular() {
+      proxima();
+    }
+
+    function abrirTraducao() {
+      const musica = playlist[index];
+      if (musica.traducao) {
+        window.open(musica.traducao, "_blank");
+      }
+    }
+
+    player.addEventListener("ended", proxima);
+
+    player.addEventListener("timeupdate", () => {
+      if (player.duration) {
+        const progresso = (player.currentTime / player.duration) * 100;
+        barra.style.width = progresso + "%";
+        tempoAtual.textContent = formatarTempo(player.currentTime);
+      }
+    });
+
+    barraContainer.addEventListener("click", (e) => {
+      const largura = barraContainer.clientWidth;
+      const cliqueX = e.offsetX;
+      const porcentagem = cliqueX / largura;
+      player.currentTime = porcentagem * player.duration;
+    });
+
+    playBtn.addEventListener("click", () => {
+      playBtn.style.display = "none";
+      texto.classList.add("mostrar");
+      playerBox.style.opacity = "1";
+      tocarMusica();
+    });
+  </script>
+
+</body>
+</html>
